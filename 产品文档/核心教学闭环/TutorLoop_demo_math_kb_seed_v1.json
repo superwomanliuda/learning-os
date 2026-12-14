@@ -1,0 +1,672 @@
+{
+  "metadata": {
+    "name": "TutorLoop Demo 数学知识底座初始化数据",
+    "seedVersion": "1.0.0",
+    "prdVersion": "1.2",
+    "knowledgeBaseVersion": 1,
+    "scope": "人教版七上5.2四课时求解技能及必要前置内容；Demo核心不含去分母和应用题建模",
+    "reviewStatus": "provisional_demo_seed",
+    "notes": [
+      "active 表示可供 Demo 初始化使用，不代表已通过教师或真实学生数据验证。",
+      "不包含 Question Model、教材映射、学生状态或教学进度；这些由运行时模块或下游模块生成。",
+      "技能关系与任务特征为产品设计，来源资料不直接提供完整领域模型。",
+      "有理数运算暂不细拆；去括号与分配律暂不设重复技能。",
+      "应用题 Topic 仅用于分类预留。"
+    ],
+    "sources": [
+      {
+        "sourceId": "textbook_g7a",
+        "title": "人教版七年级上册数学（2024年版）",
+        "locator": "第2、3、4、5章，重点5.1–5.2"
+      },
+      {
+        "sourceId": "design_1",
+        "title": "5.2解一元一次方程-教学设计.pdf",
+        "locator": "第1课时"
+      },
+      {
+        "sourceId": "design_2",
+        "title": "5.2解一元一次方程-教学设计 (2).pdf",
+        "locator": "第2课时"
+      },
+      {
+        "sourceId": "design_3",
+        "title": "5.2解一元一次方程-教学设计 (3).pdf",
+        "locator": "第3课时"
+      },
+      {
+        "sourceId": "design_4",
+        "title": "5.2解一元一次方程-教学设计 (1).pdf",
+        "locator": "第4课时"
+      },
+      {
+        "sourceId": "demo_questions",
+        "title": "demo课知识点：解一元一次方程(20261124-032045).docx",
+        "locator": "前置诊断、例题、常见错误"
+      }
+    ],
+    "skillProvenance": {
+      "understand_equation": [
+        "demo_questions",
+        "textbook_g7a"
+      ],
+      "verify_equation_solution": [
+        "demo_questions",
+        "textbook_g7a"
+      ],
+      "apply_equation_properties": [
+        "demo_questions",
+        "design_1",
+        "design_2"
+      ],
+      "perform_rational_number_operations": [
+        "textbook_g7a"
+      ],
+      "combine_like_terms": [
+        "design_1",
+        "design_2"
+      ],
+      "transpose_terms": [
+        "design_2"
+      ],
+      "expand_parentheses": [
+        "design_3",
+        "demo_questions"
+      ],
+      "normalize_variable_coefficient": [
+        "design_1",
+        "demo_questions"
+      ],
+      "clear_denominators": [
+        "design_4"
+      ],
+      "solve_linear_equation": [
+        "design_4"
+      ]
+    },
+    "errorPatternProvenance": {
+      "transpose_without_sign_change": {
+        "sourceIds": [
+          "demo_questions"
+        ],
+        "exampleOrigin": "source_examples"
+      },
+      "normalize_coefficient_using_addition_subtraction": {
+        "sourceIds": [
+          "demo_questions"
+        ],
+        "exampleOrigin": "source_examples"
+      },
+      "like_terms_coefficient_calculation_error": {
+        "sourceIds": [],
+        "exampleOrigin": "constructed_example"
+      },
+      "unlike_terms_combined": {
+        "sourceIds": [],
+        "exampleOrigin": "constructed_example"
+      },
+      "distribution_term_omitted": {
+        "sourceIds": [
+          "demo_questions",
+          "design_3"
+        ],
+        "exampleOrigin": "source_examples"
+      },
+      "distribution_sign_error": {
+        "sourceIds": [
+          "demo_questions",
+          "design_3"
+        ],
+        "exampleOrigin": "mixed_source_and_constructed"
+      },
+      "clear_denominators_term_omitted": {
+        "sourceIds": [
+          "design_4"
+        ],
+        "exampleOrigin": "constructed_example_based_on_reference_warning"
+      }
+    }
+  },
+  "topics": [
+    {
+      "topicId": "algebra",
+      "nameZh": "代数",
+      "nameEn": "Algebra",
+      "parentTopicId": null,
+      "description": "代数知识分类根节点",
+      "status": "active",
+      "version": 1
+    },
+    {
+      "topicId": "rational_numbers",
+      "nameZh": "有理数",
+      "nameEn": "Rational Numbers",
+      "parentTopicId": "algebra",
+      "description": "有理数及其运算",
+      "status": "active",
+      "version": 1
+    },
+    {
+      "topicId": "rational_number_operations",
+      "nameZh": "有理数运算",
+      "nameEn": "Rational Number Operations",
+      "parentTopicId": "rational_numbers",
+      "description": "有理数的基础运算",
+      "status": "active",
+      "version": 1
+    },
+    {
+      "topicId": "algebraic_expressions",
+      "nameZh": "代数式",
+      "nameEn": "Algebraic Expressions",
+      "parentTopicId": "algebra",
+      "description": "用字母表示数及数量关系",
+      "status": "active",
+      "version": 1
+    },
+    {
+      "topicId": "algebraic_expression_operations",
+      "nameZh": "代数式运算",
+      "nameEn": "Algebraic Expression Operations",
+      "parentTopicId": "algebraic_expressions",
+      "description": "整式及其加减、展开与化简",
+      "status": "active",
+      "version": 1
+    },
+    {
+      "topicId": "equation",
+      "nameZh": "方程",
+      "nameEn": "Equations",
+      "parentTopicId": "algebra",
+      "description": "含未知数的等式",
+      "status": "active",
+      "version": 1
+    },
+    {
+      "topicId": "linear_equation_one_variable",
+      "nameZh": "一元一次方程",
+      "nameEn": "Linear Equation in One Variable",
+      "parentTopicId": "equation",
+      "description": "一元一次方程的概念、求解及应用",
+      "status": "active",
+      "version": 1
+    },
+    {
+      "topicId": "linear_equation_concepts_properties",
+      "nameZh": "方程的概念与性质",
+      "nameEn": "Equation Concepts and Properties",
+      "parentTopicId": "linear_equation_one_variable",
+      "description": "方程、方程的解及等式性质",
+      "status": "active",
+      "version": 1
+    },
+    {
+      "topicId": "solving_linear_equation",
+      "nameZh": "解一元一次方程",
+      "nameEn": "Solving Linear Equations",
+      "parentTopicId": "linear_equation_one_variable",
+      "description": "一元一次方程的求解方法及数学依据",
+      "status": "active",
+      "version": 1
+    },
+    {
+      "topicId": "linear_equation_applications",
+      "nameZh": "一元一次方程的实际应用",
+      "nameEn": "Applications of Linear Equations",
+      "parentTopicId": "linear_equation_one_variable",
+      "description": "实际问题建模；本次仅保留主题节点，不初始化建模技能",
+      "status": "active",
+      "version": 1
+    }
+  ],
+  "skills": [
+    {
+      "skillId": "understand_equation",
+      "nameZh": "理解方程概念",
+      "nameEn": "Understand Equations",
+      "skillTypes": [
+        "conceptual"
+      ],
+      "skillLevel": "atomic",
+      "topicIds": [
+        "linear_equation_concepts_properties"
+      ],
+      "description": "识别含未知数的等式，区分方程与普通等式、代数式。",
+      "observableBehaviors": [
+        "判断一个式子是否为方程并说明依据"
+      ],
+      "prerequisiteSkillIds": [],
+      "componentSkillIds": [],
+      "status": "active",
+      "version": 1
+    },
+    {
+      "skillId": "verify_equation_solution",
+      "nameZh": "验证方程的解",
+      "nameEn": "Verify an Equation Solution",
+      "skillTypes": [
+        "conceptual",
+        "procedural"
+      ],
+      "skillLevel": "atomic",
+      "topicIds": [
+        "linear_equation_concepts_properties"
+      ],
+      "description": "将候选值代入原方程，比较两边是否相等。",
+      "observableBehaviors": [
+        "正确代入并计算两边",
+        "判断候选值是否满足原方程"
+      ],
+      "prerequisiteSkillIds": [
+        "understand_equation",
+        "perform_rational_number_operations"
+      ],
+      "componentSkillIds": [],
+      "status": "active",
+      "version": 1
+    },
+    {
+      "skillId": "apply_equation_properties",
+      "nameZh": "理解并应用等式性质",
+      "nameEn": "Apply Equation Properties",
+      "skillTypes": [
+        "conceptual",
+        "procedural"
+      ],
+      "skillLevel": "atomic",
+      "topicIds": [
+        "linear_equation_concepts_properties",
+        "solving_linear_equation"
+      ],
+      "description": "理解并使用等式两边同加减、同乘或同除的性质；保持解集等价时乘除数须非零。",
+      "observableBehaviors": [
+        "判断等式变形是否成立并解释依据",
+        "在适用条件下对两边执行相同运算"
+      ],
+      "prerequisiteSkillIds": [
+        "understand_equation"
+      ],
+      "componentSkillIds": [],
+      "status": "active",
+      "version": 1
+    },
+    {
+      "skillId": "perform_rational_number_operations",
+      "nameZh": "基础有理数运算",
+      "nameEn": "Perform Rational Number Operations",
+      "skillTypes": [
+        "procedural"
+      ],
+      "skillLevel": "atomic",
+      "topicIds": [
+        "rational_number_operations"
+      ],
+      "description": "正确完成整数、分数、小数及正负数的基础四则运算，除数非零。",
+      "observableBehaviors": [
+        "正确计算带符号的数值表达式",
+        "正确进行非零除法"
+      ],
+      "prerequisiteSkillIds": [],
+      "componentSkillIds": [],
+      "status": "active",
+      "version": 1
+    },
+    {
+      "skillId": "combine_like_terms",
+      "nameZh": "合并同类项",
+      "nameEn": "Combine Like Terms",
+      "skillTypes": [
+        "procedural"
+      ],
+      "skillLevel": "atomic",
+      "topicIds": [
+        "algebraic_expression_operations",
+        "solving_linear_equation"
+      ],
+      "description": "识别同类项并合并系数，保持字母部分不变。",
+      "observableBehaviors": [
+        "正确识别同类项",
+        "正确合并系数和保留字母部分"
+      ],
+      "prerequisiteSkillIds": [
+        "perform_rational_number_operations"
+      ],
+      "componentSkillIds": [],
+      "status": "active",
+      "version": 1
+    },
+    {
+      "skillId": "transpose_terms",
+      "nameZh": "移项",
+      "nameEn": "Transpose Terms",
+      "skillTypes": [
+        "procedural"
+      ],
+      "skillLevel": "atomic",
+      "topicIds": [
+        "solving_linear_equation"
+      ],
+      "description": "基于等式性质，将项变号移至另一侧，保持方程等价。",
+      "observableBehaviors": [
+        "跨等号移动项并正确变号",
+        "保留未移动项"
+      ],
+      "prerequisiteSkillIds": [
+        "apply_equation_properties"
+      ],
+      "componentSkillIds": [],
+      "status": "active",
+      "version": 1
+    },
+    {
+      "skillId": "expand_parentheses",
+      "nameZh": "正确去括号",
+      "nameEn": "Expand Parentheses",
+      "skillTypes": [
+        "procedural"
+      ],
+      "skillLevel": "atomic",
+      "topicIds": [
+        "algebraic_expression_operations",
+        "solving_linear_equation"
+      ],
+      "description": "利用分配律展开括号，正确处理各项乘数和符号。",
+      "observableBehaviors": [
+        "括号外系数正确作用于每一项",
+        "正确处理单独负号和负系数"
+      ],
+      "prerequisiteSkillIds": [
+        "perform_rational_number_operations"
+      ],
+      "componentSkillIds": [],
+      "status": "active",
+      "version": 1
+    },
+    {
+      "skillId": "normalize_variable_coefficient",
+      "nameZh": "系数化为 1",
+      "nameEn": "Normalize Variable Coefficient",
+      "skillTypes": [
+        "procedural"
+      ],
+      "skillLevel": "atomic",
+      "topicIds": [
+        "solving_linear_equation"
+      ],
+      "description": "对 ax=b 且 a 非零，通过两边同除以 a 或同乘其倒数求得 x=b/a。",
+      "observableBehaviors": [
+        "选择正确逆运算",
+        "正确处理负系数和分数系数"
+      ],
+      "prerequisiteSkillIds": [
+        "apply_equation_properties",
+        "perform_rational_number_operations"
+      ],
+      "componentSkillIds": [],
+      "status": "active",
+      "version": 1
+    },
+    {
+      "skillId": "clear_denominators",
+      "nameZh": "去分母",
+      "nameEn": "Clear Denominators",
+      "skillTypes": [
+        "procedural"
+      ],
+      "skillLevel": "atomic",
+      "topicIds": [
+        "solving_linear_equation"
+      ],
+      "description": "通过等式两边同乘适当非零公倍数，将含数值分母的方程转化为整数系数方程。",
+      "observableBehaviors": [
+        "选择适当公倍数",
+        "对两边所有项乘同一数",
+        "保持分子整体"
+      ],
+      "prerequisiteSkillIds": [
+        "apply_equation_properties",
+        "perform_rational_number_operations"
+      ],
+      "componentSkillIds": [],
+      "status": "active",
+      "version": 1
+    },
+    {
+      "skillId": "solve_linear_equation",
+      "nameZh": "解一元一次方程",
+      "nameEn": "Solve a Linear Equation",
+      "skillTypes": [
+        "procedural",
+        "reasoning"
+      ],
+      "skillLevel": "composite",
+      "topicIds": [
+        "solving_linear_equation"
+      ],
+      "description": "观察结构，选择合法等价变形并求出一元一次方程的解。",
+      "observableBehaviors": [
+        "独立选择适当的求解步骤",
+        "完整求解并给出正确结果"
+      ],
+      "prerequisiteSkillIds": [
+        "understand_equation"
+      ],
+      "componentSkillIds": [
+        "transpose_terms",
+        "combine_like_terms",
+        "expand_parentheses",
+        "normalize_variable_coefficient",
+        "clear_denominators"
+      ],
+      "status": "active",
+      "version": 1
+    }
+  ],
+  "taskFeatures": [
+    {
+      "featureId": "positive_outer_coefficient",
+      "nameZh": "括号外为正系数",
+      "description": "展开括号时外部乘数大于零。",
+      "relatedSkillIds": [
+        "expand_parentheses"
+      ],
+      "status": "active",
+      "version": 1
+    },
+    {
+      "featureId": "unary_minus_before_parentheses",
+      "nameZh": "括号前为单独负号",
+      "description": "展开括号时有效乘数为 -1（包括减去一个括号整体）。",
+      "relatedSkillIds": [
+        "expand_parentheses"
+      ],
+      "status": "active",
+      "version": 1
+    },
+    {
+      "featureId": "negative_outer_coefficient",
+      "nameZh": "括号外为负系数且绝对值不为 1",
+      "description": "展开括号时外部乘数为负且不等于 -1。",
+      "relatedSkillIds": [
+        "expand_parentheses"
+      ],
+      "status": "active",
+      "version": 1
+    },
+    {
+      "featureId": "negative_inner_term",
+      "nameZh": "括号内包含负数项",
+      "description": "括号内至少一项具有负号或负系数。",
+      "relatedSkillIds": [
+        "expand_parentheses"
+      ],
+      "status": "active",
+      "version": 1
+    },
+    {
+      "featureId": "negative_variable_coefficient",
+      "nameZh": "未知数系数为负数",
+      "description": "系数化为1前未知数系数小于零。",
+      "relatedSkillIds": [
+        "normalize_variable_coefficient"
+      ],
+      "status": "active",
+      "version": 1
+    },
+    {
+      "featureId": "variables_on_both_sides",
+      "nameZh": "方程两侧均含未知数",
+      "description": "移项前方程两侧均含未知数项。",
+      "relatedSkillIds": [
+        "transpose_terms"
+      ],
+      "status": "active",
+      "version": 1
+    },
+    {
+      "featureId": "fractional_coefficient",
+      "nameZh": "含分数系数",
+      "description": "当前操作涉及非整数的有理数系数；不要求一定先去分母。",
+      "relatedSkillIds": [
+        "clear_denominators",
+        "combine_like_terms",
+        "normalize_variable_coefficient",
+        "transpose_terms",
+        "expand_parentheses"
+      ],
+      "status": "active",
+      "version": 1
+    }
+  ],
+  "errorPatterns": [
+    {
+      "errorPatternId": "transpose_without_sign_change",
+      "nameZh": "移项后未变号",
+      "relatedSkillIds": [
+        "transpose_terms"
+      ],
+      "description": "某项跨等号移动后仍保留原符号。",
+      "examples": [
+        {
+          "before": "5x-4=7x+2",
+          "after": "5x-7x=2-4"
+        },
+        {
+          "before": "2x+1=-2-3x",
+          "after": "2x+3x=-2+1"
+        }
+      ],
+      "status": "active",
+      "version": 1
+    },
+    {
+      "errorPatternId": "normalize_coefficient_using_addition_subtraction",
+      "nameZh": "系数化为1时误用加减法",
+      "relatedSkillIds": [
+        "normalize_variable_coefficient"
+      ],
+      "description": "将乘法系数错误地通过加减运算消去。",
+      "examples": [
+        {
+          "before": "3x=12",
+          "after": "x=12-3"
+        },
+        {
+          "before": "8x=24",
+          "after": "x=24-8"
+        }
+      ],
+      "status": "active",
+      "version": 1
+    },
+    {
+      "errorPatternId": "like_terms_coefficient_calculation_error",
+      "nameZh": "合并同类项时系数计算错误",
+      "relatedSkillIds": [
+        "combine_like_terms",
+        "perform_rational_number_operations"
+      ],
+      "description": "同类项的字母部分保留，但系数运算结果错误。",
+      "examples": [
+        {
+          "before": "3x+5x",
+          "after": "7x"
+        }
+      ],
+      "status": "active",
+      "version": 1
+    },
+    {
+      "errorPatternId": "unlike_terms_combined",
+      "nameZh": "不同类项错误合并",
+      "relatedSkillIds": [
+        "combine_like_terms"
+      ],
+      "description": "将字母部分不同或次数不同的项错误合并为一个项。",
+      "examples": [
+        {
+          "before": "2x+3",
+          "after": "5x"
+        }
+      ],
+      "status": "active",
+      "version": 1
+    },
+    {
+      "errorPatternId": "distribution_term_omitted",
+      "nameZh": "去括号时漏乘某一项",
+      "relatedSkillIds": [
+        "expand_parentheses"
+      ],
+      "description": "括号外乘数没有作用于括号内某一项。",
+      "examples": [
+        {
+          "before": "3(x-2)",
+          "after": "3x-2"
+        },
+        {
+          "before": "-2(x+3)",
+          "after": "-2x+3"
+        }
+      ],
+      "status": "active",
+      "version": 1
+    },
+    {
+      "errorPatternId": "distribution_sign_error",
+      "nameZh": "去括号时符号处理错误",
+      "relatedSkillIds": [
+        "expand_parentheses"
+      ],
+      "description": "展开括号时某项符号错误；若同时漏乘，允许候选匹配但不得重复计数。",
+      "examples": [
+        {
+          "before": "-(x-3)",
+          "after": "-x-3"
+        },
+        {
+          "before": "-2(x+3)",
+          "after": "-2x+6"
+        }
+      ],
+      "status": "active",
+      "version": 1
+    },
+    {
+      "errorPatternId": "clear_denominators_term_omitted",
+      "nameZh": "去分母时漏乘某一项",
+      "relatedSkillIds": [
+        "clear_denominators"
+      ],
+      "description": "等式两边同乘公倍数时遗漏某项。",
+      "examples": [
+        {
+          "before": "(x+1)/2-2=x/3",
+          "after": "3(x+1)-2=2x"
+        }
+      ],
+      "status": "active",
+      "version": 1
+    }
+  ]
+}
