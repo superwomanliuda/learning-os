@@ -1,10 +1,29 @@
-# 第一章 课堂数据处理和事件提取
+# 第一章 课堂数据处理与事件提取 PRD v1.2
+
+## 目录
+
+1. 产品目标
+2. 数据范围
+3. 数据处理层级
+4. 课堂音频与转写数据
+5. Candidate Cut 粗切与事件化调整
+6. 从 Final Cut 提取初步课堂事件
+7. 学生课堂系统答案及事件提取
+8. PPT / 课件数据
+9. 课堂板书数据
+10. 多来源对齐与课堂事件二次确认
+11. 实际教学内容提取（Teaching Coverage）
+12. 课堂 Skill Evidence（技能证据）
+13. AI 与程序职责
+14. 验收标准
 
 ## 1. 产品目标
 
 本模块负责采集和处理课堂场景中的原始数据，并将课堂中具有教学意义的行为和学生表现提取为标准化课堂事件。
 
-最终输出的课堂事件进入统一 Event Pool，作为后续 Context 生成模块的输入。
+最终课堂事件进入统一 Event Pool，为 Teaching Progress（实际教学进度）、Student Skill State（学生技能状态）及 Context 提供事实依据。
+
+本章负责提取事实和证据，不负责维护累计教学进度、判断长期技能状态或生成教学规划。
 
 本模块主要回答：
 
@@ -13,7 +32,20 @@
 3. 学生在课堂中进行了哪些回答、提问、修正和独立作答；
 4. 学生通过系统完成课堂题目时表现如何；
 5. PPT、板书等课堂材料实际如何被使用；
-6. 每条课堂事件来自哪些课堂原始记录。
+6. 每条课堂事件来自哪些课堂原始记录；
+7. 本次课堂实际覆盖了哪些数学内容、开展了哪些练习；
+8. 每名学生在具体 Skill 上有哪些可观察表现。
+
+### 1.1 输入、输出与依赖
+
+| 类别 | 内容 |
+|---|---|
+| 输入 | 课堂原始记录、可选 Teaching Context、可选 Lesson Kit |
+| 上游依赖 | 数学知识底座、题目建模与数学验证模块 |
+| 输出 | 标准化 Classroom Event，包含实际教学覆盖记录及 Skill Evidence（如有） |
+| 下游 | Event Pool、Teaching Progress、Student Skill State、Context |
+
+Teaching Context 仅作为计划教学内容的参考；没有教案或 Lesson Kit 时，本模块仍可运行。数学知识底座使用 `TutorLoop_demo_math_kb_seed_v1.json`，不得自行生成正式对象 ID。
 
 整体处理流程：
 
@@ -36,9 +68,14 @@ PPT / 板书 / 转写 / 学生事件多来源对齐
 ↓
 AI 二次确认课堂事件
 ↓
+提取并确认实际教学覆盖记录 / Skill Evidence
+↓
 生成最终标准化课堂事件
 ↓
 进入 Event Pool
+├── Teaching Progress：聚合实际教学覆盖记录
+├── Student Skill State：聚合有效技能证据
+└── Context：读取相关事件及上述状态
 ```
 
 ## 2. 数据范围
@@ -54,7 +91,8 @@ AI 二次确认课堂事件
 5. 学生在课堂中通过系统提交的答案和解题过程；
 6. 不同课堂数据之间的对齐结果；
 7. 初步课堂事件；
-8. 最终课堂事件。
+8. 最终课堂事件；
+9. 实际教学覆盖记录及课堂 Skill Evidence（作为事件内嵌字段）。
 
 其中：
 
@@ -117,8 +155,8 @@ AI 二次确认课堂事件
 - `studentId` / `teacherId`；
 - 时间范围；
 - `questionId`；
-- `knowledgePointIds`；
-- `capabilityIds`；
+- `topicIds`；
+- `skillIds`；
 - 原始记录 ID；
 - 数据来源类型；
 - 识别置信度。
@@ -126,6 +164,8 @@ AI 二次确认课堂事件
 并不是所有数据源都必须包含全部字段。
 
 例如课堂转写在刚完成 ASR 时，可能还不知道对应的 `questionId`，可以在后续多来源对齐时补充。
+
+`topicIds`、`skillIds` 必须引用当前知识底座有效对象；未覆盖内容保留文本和映射状态，不创建虚假 ID。事件的 `skillIds` 表示相关技能，不等于学生已经使用该技能。原 `knowledgePointIds` / `capabilityIds` 迁移时需按实际数学含义重新映射，不能直接改名复用旧值。
 
 ### 3.3 课堂事件
 
@@ -367,7 +407,7 @@ AI 可以执行以下操作。
 
 - 开始新题或新小问；
 - 教学内容发生明显变化；
-- 知识点发生明显变化；
+- 数学内容发生明显变化；
 - 从讲解切换为学生独立练习；
 - 从学生练习切换为统一讲评；
 - 学生提出与当前内容独立的新问题；
@@ -519,7 +559,7 @@ AI 不得自行创建新的正式 `eventType`。
 
 ### 6.3 初步事件结构
 
-例如：
+以下保留原几何课堂示例，用于说明通用事件结构。该内容超出本次 Demo 知识底座，故 Topic / Skill ID 留空，不影响事件成立。
 
 ```json
 {
@@ -530,8 +570,8 @@ AI 不得自行创建新的正式 `eventType`。
   "courseId": "course_001",
   "lessonId": "lesson_001",
   "studentIds": [],
-  "knowledgePointIds": ["vertical_segment_shortest"],
-  "capabilityIds": [],
+  "topicIds": [],
+  "skillIds": [],
   "questionIds": [],
   "observableSummary": "老师讲解垂线段最短的概念及应用条件",
   "sourceRefs": [
@@ -583,6 +623,9 @@ AI 不得自行创建新的正式 `eventType`。
 
 ### 7.2 学生答案分析结果
 
+首先获取 Question Model；新题调用运行时题目建模模块。根据学生真实步骤进行数学验证、Skill / Task Feature 映射和 Error Pattern 匹配，保存候选技能证据。不能将参考解法的技能列表直接作为学生证据。数学验证优先复用 SymPy 等现有工具，不自研完整数学引擎。
+
+
 学生的每次课堂提交首先形成底层作答分析结果。
 
 可以包括：
@@ -596,7 +639,7 @@ AI 不得自行创建新的正式 `eventType`。
 - 是否经过提示；
 - 作答次数。
 
-这些底层分析结果不要求全部转换成正式事件。
+这些底层分析结果不要求全部转换成正式事件，但所有可用的独立技能表现（包括正确步骤）应在最终事件中保留，避免只记录错误导致后续统计偏差。多来源确认后再确定支持程度与最终技能证据。
 
 ### 7.3 学生课堂答案事件
 
@@ -623,8 +666,8 @@ AI 不得自行创建新的正式 `eventType`。
   "courseId": "course_001",
   "lessonId": "lesson_001",
   "questionIds": ["question_006"],
-  "knowledgePointIds": ["vertical_segment_shortest"],
-  "capabilityIds": ["identify_shortest_distance"],
+  "topicIds": [],
+  "skillIds": [],
   "observableSummary": "学生独立作答时将 M 判断为 BC 中点",
   "sourceRefs": [
     {
@@ -703,7 +746,7 @@ PPT 主要用于：
 - 确认课堂实际展示了什么；
 - 补充老师教学事件中的视觉内容；
 - 帮助还原教学活动实际如何呈现；
-- 帮助事件关联知识点和题目；
+- 帮助事件关联Topic、Skill 和题目；
 - 作为最终课堂事件的 `sourceRefs` 之一。
 
 ### 8.2 采集方式
@@ -752,8 +795,8 @@ PPT 主要用于：
 - 图片；
 - 几何图；
 - 题目；
-- 知识点；
-- 能力点；
+- Topic；
+- Skill；
 - 实际展示时间。
 
 例如：
@@ -764,7 +807,7 @@ PPT 主要用于：
   "materialId": "ppt_001",
   "pageNumber": 8,
   "title": "垂线段最短",
-  "knowledgePointIds": ["vertical_segment_shortest"],
+  "topicIds": [],
   "displayStartMs": 600000,
   "displayEndMs": 720000,
   "displayedInLesson": true
@@ -894,8 +937,8 @@ Transcript Cuts ─────────┐
 
 - 时间范围；
 - `questionId`；
-- `knowledgePointIds`；
-- `capabilityIds`；
+- `topicIds`；
+- `skillIds`；
 - 可明确关联的 `lessonStepIds`；
 - PPT 页面内容；
 - 板书内容；
@@ -949,11 +992,10 @@ AI 获得多来源信息后，可以：
 - 保留事件；
 - 修改事件摘要；
 - 调整事件类型；
-- 补充实际教学方法；
+- 补充实际讲授内容及活动事实；
 - 补充实际使用的 PPT；
 - 补充实际板书内容；
-- 修正知识点关联；
-- 修正能力点关联；
+- 修正 Topic / Skill 关联；
 - 修正题目关联；
 - 补充或修正 `lessonStepIds` 关联；
 - 调整事件时间范围；
@@ -1053,7 +1095,7 @@ PPT 和板书应作为同一事件的来源或补充信息。
 
 ### 10.5 最终课堂事件结构
 
-最终课堂事件必须符合第三章 Event Pool 的统一输入规范。
+最终课堂事件必须符合更新后的第三章 Event Pool 统一输入规范（接口迁移要求见12.6）。以下几何示例用于说明通用结构，超出当前 Demo 底座的数学 ID 留空。
 
 老师事件示例：
 
@@ -1066,8 +1108,8 @@ PPT 和板书应作为同一事件的来源或补充信息。
   "courseId": "course_001",
   "lessonId": "lesson_001",
   "lessonStepIds": ["lesson_step_003"],
-  "knowledgePointIds": ["triangle_area", "base_height_correspondence"],
-  "capabilityIds": ["build_equation_from_area_relation"],
+  "topicIds": [],
+  "skillIds": [],
   "questionIds": ["question_006"],
   "observableSummary": "老师通过板书同一三角形的两种面积表达建立方程，讲解如何求 AM。",
   "sourceRefs": [
@@ -1092,7 +1134,19 @@ PPT 和板书应作为同一事件的来源或补充信息。
   "occurredAt": "datetime",
   "confidence": 0.95,
   "eventPayload": {
-    "teachingMethod": "worked_example_with_board_equations"
+    "teachingCoverage": [
+      {
+        "coverageId": "coverage_001",
+        "teachingScopeId": null,
+        "observedAt": "datetime",
+        "topicIds": [],
+        "skillIds": [],
+        "contentSummary": "通过两种三角形面积表达建立方程",
+        "activityType": "demonstration",
+        "mappingStatus": "unmapped",
+        "sourceRefs": [{"sourceType": "transcript_segment", "sourceId": "segment_101"}]
+      }
+    ]
   }
 }
 ```
@@ -1108,8 +1162,8 @@ PPT 和板书应作为同一事件的来源或补充信息。
   "courseId": "course_001",
   "lessonId": "lesson_001",
   "lessonStepIds": ["lesson_step_003"],
-  "knowledgePointIds": ["triangle_area", "base_height_correspondence"],
-  "capabilityIds": ["identify_corresponding_height"],
+  "topicIds": [],
+  "skillIds": [],
   "questionIds": ["question_006"],
   "observableSummary": "学生独立提交时将题目中的已知距离 4 直接作为 AM。",
   "sourceRefs": [
@@ -1160,7 +1214,7 @@ other
 }
 ```
 
-系统不建立独立 Evidence 数据实体。
+系统不建立独立 Evidence 数据实体。Skill Evidence 作为最终 Classroom Event 的结构化内嵌字段保存，引用实际学生行为；作答分析可保留候选结果，但不重复进入技能状态统计。
 
 完整来源关系为：
 
@@ -1176,7 +1230,185 @@ Event Pool
 Context
 ```
 
-## 11. AI 与程序职责
+## 11. 实际教学内容提取（Teaching Coverage）
+
+### 11.1 作用、输入与输出
+
+为 Teaching Progress 提供本次课堂实际教过什么的证据，区分讲授、示范、练习与讲评。不在本模块计算累计教学进度，也不评价教法。
+
+| 类别 | 内容 |
+|---|---|
+| 输入 | Final Cut、初步事件、多来源对齐结果、知识底座、可选 Teaching Context |
+| 处理 | 识别实际教学内容、活动类型，映射 Topic / Skill，确认事实来源 |
+| 输出 | `eventPayload.teachingCoverage` 数组 |
+| 使用方 | Teaching Progress、Context |
+
+### 11.2 提取规则
+
+在第10章二次确认过程中，从具有教学覆盖事实的老师事件、练习指令及讲评事件提取记录。一条事件可以涉及多项内容；每项内容独立映射并保留来源。
+
+| activityType | 判定依据 |
+|---|---|
+| mentioned | 实际提及或简单介绍内容，尚无实质讲解 |
+| explained | 实际讲解概念、原理或规则 |
+| demonstration | 实际展示解法或操作过程 |
+| practice_assigned | 实际布置课堂练习，不代表学生已经完成 |
+| practice_observed | 有实际课堂练习发生的证据，不代表全体学生都参与或答对 |
+| reviewed | 实际讲评、复习或纠正相关内容 |
+
+以上为活动事实，不是互斥的累计进度状态。一次活动可产生多条覆盖记录；不得根据未出现的事件认定内容尚未讲授。
+
+- Teaching Context、教材目录、Lesson Kit 只提供候选内容；不能直接生成实际覆盖记录。
+- PPT 实际展示和板书用于补充与确认已有事件，不单独生成教学覆盖事件。
+- 老师说“下节课学去分母”只表示未来安排，不属于本次去分母实际教学覆盖。
+- 老师讲解错误的数学规则时，应如实保留原始内容并标记数学验证异常，不当作正确内容已完成讲授的证据。
+- 单个学生接受个别提示不代表全班已讲授，覆盖记录须明确实际教学对象；不明时保留待确认，不写入班级累计状态。
+- 同一活动因转写、PPT、板书或学生答案多来源出现时只保留一次；不同时间真实发生的复习或练习分别保留。
+
+### 11.3 数据结构
+
+以下为模拟课堂：老师讲解并示范如何去括号。所有数学对象 ID 来自 Demo 初始化数据。
+
+```json
+{
+  "coverageId": "coverage_101",
+  "teachingScopeId": "scope_001",
+  "topicIds": ["solving_linear_equation"],
+  "skillIds": ["expand_parentheses"],
+  "contentSummary": "老师示范将3(x-2)展开为3x-6",
+  "activityType": "demonstration",
+  "mappingStatus": "mapped",
+  "observedAt": "datetime",
+  "sourceRefs": [
+    {"sourceType": "transcript_segment", "sourceId": "segment_301"},
+    {"sourceType": "board_block", "sourceId": "board_031"}
+  ]
+}
+```
+
+`teachingScopeId` 继承已确认的课堂教学对象；个别辅导需使用对应学生或小组范围。`mappingStatus` 支持 `mapped`、`partially_mapped`、`unmapped`。无法确定覆盖范围或数学内容时，不强制赋予正式技能 ID。
+
+`coverageId` 为同一课堂实际活动与内容的稳定标识，重复处理应保留原标识或明确替代关系，避免重复聚合。
+
+### 11.4 输出边界
+
+Teaching Progress 从最终事件读取覆盖记录，按教学对象、内容和时间维护累计进度。状态枚举、老师确认机制和更新规则由后续 PRD 定义。本章只记录实际事实；不以学生作答正确或错误推断老师是否教过该内容。
+
+## 12. 课堂 Skill Evidence（技能证据）
+
+### 12.1 作用、输入与输出
+
+将学生真实课堂表现映射到统一 Skill，为跨课堂及作业的 Student Skill State 聚合提供证据。
+
+| 类别 | 内容 |
+|---|---|
+| 输入 | 学生口头回答、系统作答及步骤、提示记录、Question Model、多来源对齐结果 |
+| 处理 | 验证实际数学操作，映射 Skill / Task Feature，匹配 Error Pattern，识别支持程度 |
+| 输出 | `eventPayload.skillEvidence` 数组 |
+| 使用方 | Student Skill State、Context |
+
+### 12.2 证据提取流程
+
+```text
+学生实际行为（口头 / 系统作答）
+↓
+获取或动态生成 Question Model（有题目时）
+↓
+解析实际步骤或概念解释
+↓
+数学验证 + Skill / Task Feature 映射
+↓
+匹配 Error Pattern（出现错误时）
+↓
+结合提示、讲评及提交时间确认支持程度
+↓
+多来源去重及确认
+↓
+写入最终课堂事件的 skillEvidence
+```
+
+概念解释等不依赖具体题目的行为，可以直接基于实际内容与知识底座进行分析；`questionId` 可为空。必要时保留 Diagnostic Hypothesis（诊断假设），不将其视为事实；V1 不强制在真实课堂插入自动诊断追问。老师实际提出的诊断问题及学生回答可作为新行为记录。
+
+### 12.3 核心字段及分类
+
+| 字段 | 含义 |
+|---|---|
+| evidenceId | 同一原始行为与 Skill 的稳定标识 |
+| studentId | 实际作答学生，身份未知时不进入个人技能状态 |
+| questionId | 题目引用，可为空 |
+| skillId | 已确认映射的技能 |
+| performance | 当前观察到的表现结果 |
+| supportLevel | 当前行为获得的支持程度 |
+| taskFeatureIds | 实际执行或尝试的操作所涉及的任务特征 |
+| errorPatternIds | 已可靠匹配的错误模式 |
+| attemptType | 首次作答、诊断回答、订正或再次尝试 |
+| observableBehavior | 实际行为描述 |
+| evaluationBasis | 相对于原任务还是学生上一错误步骤进行判断 |
+| validationStatus | 数学验证状态，采用知识底座 PRD 约定 |
+| observedAt | 实际观察时间 |
+| sourceRefs | 原始行为引用，尽可能定位到提交版本、步骤或转写片段 |
+
+表现结果：`correct`（正确）、`incorrect`（错误）、`partial`（部分正确）、`uncertain`（无法可靠判断）。没有观察到某技能时不创建该技能的有效证据；`not_observed` 仅用于表达无观察的状态，不计入作答次数。
+
+支持程度：`independent`（确认独立）、`hinted`（提示后完成）、`guided`（逐步引导）、`demonstrated`（示范后模仿）、`unknown`（未知）。没有记录到提示不等于确认独立；不得仅从答案正确推断支持程度。
+
+作答类型：`initial`、`diagnostic_response`、`correction`、`retry`。同题的诊断回答和订正属于新行为，但不计为不同新题。
+
+### 12.4 示例
+
+模拟学生独立作答，将 `3(x-2)=4x+5` 错写成 `3x-2=4x+5`：
+
+```json
+{
+  "evidenceId": "se_101",
+  "studentId": "student_001",
+  "questionId": "question_101",
+  "skillId": "expand_parentheses",
+  "performance": "incorrect",
+  "supportLevel": "independent",
+  "taskFeatureIds": ["positive_outer_coefficient", "negative_inner_term"],
+  "errorPatternIds": ["distribution_term_omitted"],
+  "attemptType": "initial",
+  "observableBehavior": "括号内第二项未乘以3",
+  "evaluationBasis": "original_task",
+  "validationStatus": "invalid",
+  "observedAt": "datetime",
+  "sourceRefs": [
+    {"sourceType": "classroom_answer", "sourceId": "answer_101", "submissionVersion": 1, "stepId": "step_001"}
+  ]
+}
+```
+
+这里 `invalid` 表示学生数学变形经验证不成立，而不是该证据无效。示例假设已经完成数学验证并确认独立作答；实际值须依据真实记录及工具结果。
+
+如果老师提示“括号内每项都乘3”，学生随后正确订正，生成新的证据，`performance=correct`、`supportLevel=hinted`、`attemptType=correction`，引用新的行为；不覆盖首次错误。
+
+### 12.5 证据边界与去重
+
+| 情况 | 处理 |
+|---|---|
+| 仅有正确最终答案 | 可记录整体任务结果，不推断每个中间技能均正确 |
+| 学生说“懂了”、点头或沉默 | 保留相关事件（如有），不产生数学正确证据 |
+| 老师讲解或示范 | 教学覆盖事实，不直接成为学生技能证据 |
+| 合法替代解法 | 动态验证实际步骤，不按参考步骤机械判错 |
+| 前序步骤错误、后续操作局部正确 | 后续局部技能可记正确，`evaluationBasis=prior_student_step`；整体任务仍可错误 |
+| 错误形式无法可靠匹配 | 保留原始错误描述，`errorPatternIds=[]`；不强制匹配 |
+| 技能未覆盖或学生身份不明 | 保留普通事件或未映射分析，不进入个人正式技能聚合 |
+| 识别或验证不充分 | 保留不确定性，不作为确定的正确或错误次数 |
+
+去重以实际学生行为为准，而不是 Event ID。口头复述、系统提交、作答分析和重复事件可能指向同一次操作；确认是同一行为时共用稳定 `evidenceId`，汇总来源，不重复计数。不同技能可各有一条证据，但同一技能的同一次行为不得因匹配多个错误模式而增加错误次数。
+
+事件重新处理时保留原始记录及证据版本或替代关系，下游只使用当前有效版本。具体跨课堂和作业的聚合规则由 Student Skill State PRD 定义。
+
+### 12.6 与最终课堂事件的接口
+
+最终事件沿用第10章统一结构，`eventPayload` 中按需增加 `teachingCoverage` 和 `skillEvidence`，没有相关事实时使用空数组或省略字段。`topicIds` / `skillIds` 是事件关联，内嵌证据才是技能表现统计输入。
+
+最终事件应增加可追溯的 `teachingScopeId`（已知时）及 `knowledgeBaseVersion`（实际映射使用的版本）。未知对象、未映射内容和非技能事件仍可进入 Event Pool。
+
+本次修改后的事件接口须在第二章作业 PRD、第三章 Event Pool 规范及 Student Skill State PRD 中统一；在下游完成迁移前，不应假定旧接口已经兼容。
+
+## 13. AI 与程序职责
 
 | 能力                       | 执行方式                  |
 | -------------------------- | ------------------------- |
@@ -1188,8 +1420,8 @@ Context
 | Cut 保留、合并、拆分、丢弃 | AI                        |
 | 初步转写事件提取           | AI                        |
 | 保存学生课堂答案           | 程序                      |
-| 结构化题基础判分           | 程序 / 数学引擎           |
-| 手写和复杂数学过程分析     | 数学引擎 + AI             |
+| 结构化题基础判分           | 程序 / 现有数学工具           |
+| 手写和复杂数学过程分析     | 现有数学工具 + AI             |
 | 学生课堂答案事件提取       | 规则 + AI                 |
 | 学生答案与课堂转写对齐     | 规则 + AI                 |
 | PPT 结构解析               | 程序 / OCR / 视觉模型     |
@@ -1200,8 +1432,15 @@ Context
 | 课堂事件二次确认           | AI                        |
 | 最终事件标准化             | 程序                      |
 | Event Pool 写入            | 程序                      |
+| 新题建模与数学验证 | 调用上游题目建模模块 / SymPy 等现有工具 |
+| 实际教学覆盖提取 | AI + 规则 |
+| Skill / Task Feature / Error Pattern 映射 | AI + 知识底座检索及规则 |
+| 支持程度确认 | AI + 时间及提示记录校验 |
+| 覆盖及技能证据去重、ID 校验、版本管理 | 程序 |
 
-## 12. 验收标准
+## 14. 验收标准
+
+### 14.1 原有流程验收
 
 1. 本模块只处理课堂场景数据和课堂事件。
 2. 作业数据不得进入本章处理流程。
@@ -1227,7 +1466,7 @@ Context
 22. 系统必须区分课件“存在”与课堂“实际展示”。
 23. PPT 和板书可以作为课堂事件的来源和补充信息。
 24. 系统能够对转写、学生答案、PPT 和板书进行多来源对齐。
-25. AI 二次确认能够修正事件摘要、事件类型、知识点、能力点和题目关联。
+25. AI 二次确认能够修正事件摘要、事件类型、Topic、Skill 和题目关联。
 26. 同一事实不得因为多个课堂来源重复生成多个最终事件。
 27. 不同主体的独立事件原则上应分别保存。
 28. 老师事件和学生事件可以通过 `relatedEventIds` 建立关联。
@@ -1238,12 +1477,34 @@ Context
 33. 系统不得输出学生心理、态度和性格判断。
 34. 低质量或冲突的原始数据不得强制生成高置信度事件。
 35. 最终课堂事件必须包含 `eventId`、`eventSource`、`eventType` 和 `observableSummary`。
-36. 最终课堂事件应尽可能包含课程、学生、知识点、能力点和题目关联。
+36. 最终课堂事件应尽可能包含课程、学生、Topic、Skill 和题目关联。
 37. 最终课堂事件必须尽可能保存 `sourceRefs`。
 38. 系统不建立独立 Evidence 数据实体。
 39. 最终事件必须符合第三章 Event Pool 的统一输入规范。
-40. 本模块只负责输出课堂事件，不负责决定哪些事件最终进入 Context。
+40. 本模块输出课堂事件及内嵌覆盖记录、技能证据，不负责决定哪些事件最终进入 Context，也不维护累计状态。
 41. 当课堂事件能够明确关联到学生实际经历过的 Lesson Kit 教学内容时，可以保存对应的 `lessonStepIds`。
 42. `lessonStepIds` 为可选关联，无法可靠关联时不得影响课堂事件成立。
 43. `lessonStepIds` 只表示历史教学上下文关联，不得用于自动推断教学方法与学生表现之间的因果关系。
 44. 系统不得根据 `lessonStepIds` 自动判断某种教学方法有效或无效。
+
+
+### 14.2 新增功能验收（Demo 一元一次方程）
+
+以下为模拟测试场景，使用 `TutorLoop_demo_math_kb_seed_v1.json` 作为数据范围，不代表真实学生结果。
+
+| 场景 | 预期结果 |
+|---|---|
+| 教案计划讲去分母，但课堂只讲移项 | 仅记录移项实际覆盖，不将去分母标为已讲授 |
+| 教师实际讲解并示范去括号，PPT及板书重复出现 | 保留实际讲解/示范事实，不因多来源重复计数 |
+| 老师布置去括号练习，尚未收到作答 | 记录 practice_assigned，不认定学生完成练习 |
+| 学生将3(x-2)写成3x-2 | 匹配 expand_parentheses、distribution_term_omitted 及相应 Task Feature |
+| 提示后正确订正同一道题 | 保留首次错误与新订正证据，不计为独立新题正确 |
+| 未确认是否获得帮助 | supportLevel=unknown |
+| 首步错误，后续移项和系数化为1局部正确 | 分别记录局部表现，不将整题错误传播给所有技能 |
+| 仅提交最终答案或采用合法替代解法 | 不虚构中间步骤；验证实际解法 |
+| 口头回答和系统答案经确认是同一行为 | 共用证据标识，不重复聚合 |
+| 新题或错误超出底座覆盖范围 | 保留事件及未映射内容，不创建正式 ID |
+| 重新处理同一课堂 | 有效覆盖记录及技能证据不重复计数 |
+| 无法确认学生或实际教学对象 | 不更新对应个人或班级累计状态 |
+
+验收仅要求本章正确输出事实、有效引用及可追溯的结构化证据；Teaching Progress、Student Skill State 的累计判断及 Lesson Kit 生成由后续模块验收。
